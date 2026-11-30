@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Wöchentliche Versions-PRs für express und Playwright. Security-Updates kommen
+  # unabhängig davon sofort, sobald Dependabot-Alerts im Repo aktiv sind.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      playwright:
+        patterns:
+          - '@playwright/test'
