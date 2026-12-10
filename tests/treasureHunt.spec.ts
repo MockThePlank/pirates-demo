@@ -14,6 +14,11 @@ const captain = { username: 'captain', password: 'treasure' };
 
 test.beforeEach(async ({ page }) => {
   await page.goto(start);
+  if (crew) {
+    // Die App lädt die Fehler des Szenarios nach. Erst wenn oben „Scenario … be on deck“
+    // steht, sind sie aktiv; sonst testet man aus Versehen die fehlerfreie App.
+    await expect(page.getByRole('status', { name: 'Test scenario' })).toContainText(crew);
+  }
   // Die App fragt beim ersten Besuch, ob man weiß, dass sie zum Testen da ist.
   await page.getByRole('button', { name: 'Aye, I understand this is a testing app' }).click();
 });

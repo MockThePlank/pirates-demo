@@ -15,7 +15,7 @@ export default async function globalSetup(): Promise<(() => Promise<void>) | voi
   }
 
   const server = await startStaticServer(root, '127.0.0.1', 4173);
-  console.log('⚓ Offline-Modus: Pirate App läuft unter http://127.0.0.1:4173');
+  console.error('⚓ Offline-Modus: Pirate App läuft unter http://127.0.0.1:4173');
   return () =>
     new Promise<void>((resolve) => {
       server.closeAllConnections();
