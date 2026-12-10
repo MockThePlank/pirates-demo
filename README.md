@@ -88,4 +88,4 @@ Ein kleiner Server (`support/static-server.ts`) liefert die Kopie unter `http://
 - `scripts/prepare-offline.mjs`: baut die lokale Kopie
 - `.github/workflows/demo.yml`: prüft jeden Montag, ob die Demo noch zur Live-App passt
 
-Die alte Fassung mit eigenem Express-Server und eigener Schatzkarte steht im Tag `v1-schatzkarte`. Die Karte lebt jetzt als Plan „Treasure Island“ in der Pirate App weiter.
+Die alte Fassung mit eigenem Express-Server und eigener Schatzkarte steckt in der Git-Historie (Commit `7807a43`, zurückholen mit `git checkout 7807a43`). Die Karte lebt jetzt als Plan „Treasure Island“ in der Pirate App weiter.
