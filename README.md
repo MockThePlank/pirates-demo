@@ -11,7 +11,7 @@ Die Tests prüfen die **Pirate App** unter [app.urbanpirate.de](https://app.urba
 1. **Schatzsuche:** Die Plunder Plans öffnen, den Plan „Treasure Island“ anklicken und feststellen, dass er nur für die Crew ist. Danach als Captain einloggen, auf der Schatzkarte Skull Island, Shark Bay und Treasure Cove besuchen und prüfen, dass der Schatz in Treasure Cove liegt.
 2. **Falsches Passwort:** Mit falschem Passwort einloggen und prüfen, dass die App das ablehnt.
 
-Der Test-Zugang ist `captain` / `treasure`. Die App zeigt ihn auf der Login-Seite selbst an.
+Der Test-Zugang ist `captain` / `treasure`. Die App selbst verrät ihn nicht: Laut Startseite kommt man nur mit einer Einladung an die Pläne, und in der Einladung stehen die Anmeldedaten. Im Vortrag lässt sich das gut aufgreifen: Die Tests haben ihre „Einladung“ im Code.
 
 ## Der Bug-Modus
 
