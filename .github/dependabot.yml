@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Wöchentliche Versions-PRs für express und Playwright. Security-Updates kommen
+  # Wöchentliche Versions-PRs für Playwright. Security-Updates kommen
   # unabhängig davon sofort, sobald Dependabot-Alerts im Repo aktiv sind.
   - package-ecosystem: npm
     directory: /
