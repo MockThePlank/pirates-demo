@@ -1,0 +1,50 @@
+name: Demo gegen die Live-App
+
+# Prüft, ob die Vortrags-Demo noch zur Pirate App passt: ohne Szenario alles
+# grün, mit CODEBEARD genau die zwei eingebauten Fehler rot. Läuft wöchentlich,
+# damit eine Änderung an der Pirate App nicht erst im Vortrag auffällt.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    env:
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - name: Referenz ist grün (alle drei Browser)
+        run: npm test
+      - name: Bug-Modus findet genau die zwei Fehler
+        run: |
+          set +e
+          npx playwright test --project=chromium --reporter=json > bugmode.json
+          set -e
+          node -e "
+            const r = require('./bugmode.json');
+            const s = r.stats;
+            console.log('erwartet: 2 rot, 0 grün; bekommen:', s.unexpected, 'rot,', s.expected, 'grün');
+            if (s.unexpected !== 2 || s.expected !== 0) process.exit(1);
+          "
+        env:
+          CREW: CODEBEARD
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore

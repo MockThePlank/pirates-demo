@@ -1,83 +1,36 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
+ * Wogegen getestet wird:
+ * - ohne Angabe: die echte Pirate App im Internet (https://app.urbanpirate.de)
+ * - OFFLINE=1: eine lokale Kopie in `app/` (vorher `npm run offline:prepare`)
+ * - BASE_URL=...: jede andere Adresse, z. B. ein lokaler Dev-Server
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+const LIVE_URL = 'https://app.urbanpirate.de';
+export const OFFLINE_URL = 'http://127.0.0.1:4173';
 
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
+const baseURL = process.env.BASE_URL ?? (process.env.OFFLINE === '1' ? OFFLINE_URL : LIVE_URL);
+
 export default defineConfig({
   testDir: './tests',
-  /* Run tests in files in parallel */
-  fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
+  globalSetup: './support/global-setup.ts',
+  /* Vor Publikum: Tests nacheinander, damit man jedem Schritt folgen kann. */
+  fullyParallel: false,
+  workers: process.env.CI ? 2 : 1,
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  retries: 0,
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'http://localhost:3000',
-    viewport: null,
-
-    /* Keep trace, screenshot and video only for failed tests. See https://playwright.dev/docs/trace-viewer */
+    baseURL,
+    /* SLOW=1 bremst jede Aktion, damit das Publikum mitkommt (am besten mit --headed). */
+    launchOptions: { slowMo: process.env.SLOW === '1' ? 600 : 0 },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
-
-  /* Configure projects for major browsers */
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
-
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
-
-  /* Run your local dev server before starting the tests */
-  /* Locally, an already running server is reused (e.g. one started with `npm run start:bugmode`). */
-  webServer: {
-    command: 'npm run start',
-    url: 'http://localhost:3000/login.html',
-    reuseExistingServer: !process.env.CI,
-  },
 });

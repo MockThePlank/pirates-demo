@@ -1,100 +1,91 @@
+# Pirates Demo
 
-# Pirate-Demo
+Ein kleines Playwright-Projekt für Vorträge über Softwarequalität und Testautomatisierung, zum Beispiel vor Schulklassen oder vor Interessierten am dualen Studium.
 
-A small demo project: an interactive "Treasure Hunt" website with an optional bug mode.
+Die Tests prüfen die **Pirate App** unter [app.urbanpirate.de](https://app.urbanpirate.de). Das ist eine echte Website, die zum Üben von Tests gebaut ist. Alles darauf ist erfunden.
 
-This application is intentionally simple and is meant to demonstrate how to run a small Express site and automate end-to-end tests with Playwright.
+## Was die Tests tun
 
-## Features
+`tests/treasureHunt.spec.ts` enthält zwei Tests:
 
-- Login page (`/login.html`) — sign in as the Captain.
-- Interactive map with islands and a treasure.
-- Server-side `BUG_MODE` (via environment variable) is forwarded to the treasure page as a query parameter.
-- Playwright tests in `tests/` verify the login flow and navigation.
+1. **Schatzsuche:** Die Plunder Plans öffnen, den Plan „Treasure Island“ anklicken und feststellen, dass er nur für die Crew ist. Danach als Captain einloggen, auf der Schatzkarte Skull Island, Shark Bay und Treasure Cove besuchen und prüfen, dass der Schatz in Treasure Cove liegt.
+2. **Falsches Passwort:** Mit falschem Passwort einloggen und prüfen, dass die App das ablehnt.
 
-## Requirements
+Der Test-Zugang ist `captain` / `treasure`. Die App selbst verrät ihn nicht: Laut Startseite kommt man nur mit einer Einladung an die Pläne, und in der Einladung stehen die Anmeldedaten. Im Vortrag lässt sich das gut aufgreifen: Die Tests haben ihre „Einladung“ im Code.
 
-- Node.js (LTS recommended) and npm
-- (For tests) Playwright (installed as a devDependency)
+## Der Bug-Modus
 
-## Installation
+Die Pirate App hat eingebaute Fehler, die sich über einen Code in der Adresse einschalten lassen. Für Vorträge gibt es dafür den Code `CODEBEARD` (`https://app.urbanpirate.de/?crew=CODEBEARD`):
 
-1. Install project dependencies
+- Captain Codebeard steht plötzlich auf der Karte und hat den Schatz geklaut. Treasure Cove ist leer.
+- Der Login lässt den Captain mit jedem Passwort hinein.
+
+Im Bug-Modus werden beide Tests rot. Der Report zeigt mit Screenshot und Trace, was erwartet war und was passiert ist. Oben auf der Seite steht dabei „Scenario CODEBEARD be on deck“. Über „Abandon scenario“ kommt man zurück zur fehlerfreien App.
+
+## Einrichten
+
+Voraussetzung: Node.js 26 (siehe `.nvmrc`).
 
 ```bash
 npm install
-```
-
-2. (Optional) Install Playwright browsers
-
-```bash
 npx playwright install
 ```
 
-## Starting the server
-
-By default the server runs on port 3000 and serves static files from `public/`.
+## Ablauf im Vortrag
 
 ```bash
-npm start
-# opens http://localhost:3000/login.html
+npm test                 # alles grün: die App funktioniert
+npm run test:bugmode     # zwei Tests rot: die Tests finden die Fehler
+npm run show-report      # Report mit Screenshots und Trace öffnen
 ```
 
-To enable the bug mode (the server will pass `?bug=true` to `treasure.html`):
+Zum Zuschauen gibt es `npm run test:show`. Damit läuft der Test in Chromium mit sichtbarem Browser und verlangsamt. Für den Bug-Modus geht das so:
 
 ```bash
-BUG_MODE=1 npm start
+CREW=CODEBEARD npm run test:show
 ```
 
-Note: On Windows PowerShell you would set the environment variable differently:
+Auch spannend: die Seite live im Browser zeigen, mit und ohne `?crew=CODEBEARD`, und das Publikum die Fehler zuerst selbst suchen lassen.
+
+### Windows (PowerShell)
+
+Die npm-Skripte setzen Variablen in der Unix-Schreibweise. In PowerShell geht es so:
 
 ```powershell
-$env:BUG_MODE = "1"; npm start
+$env:CREW = "CODEBEARD"; npx playwright test
+Remove-Item Env:CREW
 ```
 
-## Playwright tests
+## Ohne Internet (Offline-Modus)
 
-The tests are in `tests/treasureHunt.spec.ts` and automate the following:
-
-- Open the login page
-- Log in with username `JackSparrow` and password `rum`
-- Navigate to several islands and assert headings
-- Bug mode: open `treasure.html?bug=true` and check that Codebeard has the treasure
-
-To run the tests:
+Schul-WLAN ist unberechenbar. Deshalb einmal vorher, mit Internet, eine lokale Kopie der Pirate App bauen. Dafür braucht es einen Checkout von `pirateApp` (privates Repository):
 
 ```bash
-npx playwright test
+PIRATE_APP_DIR=../pirateApp npm run offline:prepare
 ```
 
-Playwright starts the server on its own (`webServer` in `playwright.config.ts`). If a server is already running on port 3000, it is reused. For the bug mode demo, start the server with `BUG_MODE=1 npm start` first: the normal treasure hunt test then fails on purpose.
-
-Playwright will generate an HTML report (`playwright-report/index.html`). Open it with:
+Das baut die App und legt sie nach `app/` (steht in `.gitignore`). Danach läuft alles ohne Netz:
 
 ```bash
-npx playwright show-report
+npm run test:offline           # grün
+npm run test:offline:bugmode   # zwei Tests rot
 ```
 
-## Project structure (short)
+Ein kleiner Server (`support/static-server.ts`) liefert die Kopie unter `http://127.0.0.1:4173` aus, genau wie der echte Server. Mit `BASE_URL=...` lässt sich jede andere Adresse testen.
 
-- `server.js` — minimal Express server serving static files and handling the login POST.
-- `public/` — static pages (`login.html`, `treasure.html`, `style.css`, ...).
-- `tests/` — Playwright tests.
-- `playwright.config.ts` — Playwright configuration (HTML reporter).
-- `playwright-report/` — generated HTML report (after test run).
-- `package.json` — scripts and dependencies.
+## Checkliste vor dem Vortrag
 
-## Login credentials (for tests)
+- [ ] `npm test` und `npm run test:bugmode` einmal laufen lassen
+- [ ] `npm run offline:prepare` ausführen, danach `npm run test:offline` mit abgeschaltetem WLAN prüfen
+- [ ] `npm run test:show` auf dem Beamer ausprobieren (Fenstergröße, Schrift)
+- [ ] Report einmal öffnen (`npm run show-report`)
 
-- Username: `JackSparrow`
-- Password: `rum`
+## Aufbau
 
-These credentials are intentionally simple and for demo/test purposes only.
+- `tests/treasureHunt.spec.ts`: die beiden Tests
+- `playwright.config.ts`: Ziel-Adresse (live, offline oder `BASE_URL`), Chromium, Firefox und WebKit, Report
+- `support/`: Server für den Offline-Modus
+- `scripts/prepare-offline.mjs`: baut die lokale Kopie
+- `.github/workflows/demo.yml`: prüft jeden Montag, ob die Demo noch zur Live-App passt
 
-## Notes / Additional info
-
-- This project is for learning/demo purposes only. Do not use it in production.
-- For CI, set `CI=1` in the environment — the Playwright configuration uses this flag to adjust retries and worker count.
-- Contributions, bugs and improvements are welcome via pull requests.
-
-Have fun exploring!
+Die alte Fassung mit eigenem Express-Server und eigener Schatzkarte steckt in der Git-Historie (Commit `7807a43`, zurückholen mit `git checkout 7807a43`). Die Karte lebt jetzt als Plan „Treasure Island“ in der Pirate App weiter.

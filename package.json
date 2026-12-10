@@ -1,22 +1,23 @@
 {
   "name": "pirates-demo",
   "version": "1.0.0",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "start:bugmode": "BUG_MODE=1 node server.js",
-    "playwright:install": "npx playwright install",
-    "test": "npx playwright test",
-    "show-report": "npx playwright show-report"
+    "test": "playwright test",
+    "test:bugmode": "CREW=CODEBEARD playwright test",
+    "test:offline": "OFFLINE=1 playwright test",
+    "test:offline:bugmode": "OFFLINE=1 CREW=CODEBEARD playwright test",
+    "test:show": "SLOW=1 playwright test --project=chromium --headed",
+    "offline:prepare": "node scripts/prepare-offline.mjs",
+    "playwright:install": "playwright install",
+    "show-report": "playwright show-report"
   },
   "engines": {
     "node": ">=26"
   },
-  "dependencies": {
-    "express": "^5.3.0"
-  },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.6"
-  }
+  },
+  "description": "Playwright-Demo für QA-Vorträge: testet die Pirate App (app.urbanpirate.de).",
+  "private": true
 }
